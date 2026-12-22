@@ -18,7 +18,7 @@ bourse, ou ne fait-il que décrire un mouvement déjà passé ?
 | Yahoo Finance | 2013 à 2026 | cours d'ouverture et de clôture ajustés (SPY et grandes entreprises) |
 
 Les cours utilisés avec les tweets sont ceux livrés avec StockNet, qui contiennent
-aussi les entreprises disparues depuis.
+aussi des entreprises disparues depuis 2017.
 
 ## Ce qu'on savait, et quand
 

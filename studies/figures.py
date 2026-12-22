@@ -64,7 +64,7 @@ def timing(results: dict) -> None:
         for c, text in [
             (ORANGE, "séances déjà passées"),
             (BLUE, "de l'ouverture à la clôture suivante : le test"),
-            (GREY, "après, hors test"),
+            (GREY, "autres moments, hors test"),
         ]
     ]
     fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, fontsize=9)

@@ -87,9 +87,9 @@ font le reste.
 - **Une vitesse quotidienne.** L'étude ne dit rien des minutes qui suivent une dépêche.
 - **Un ton grossier.** Compter des mots ne comprend ni l'ironie ni « moins mauvais que
   prévu ». Un modèle de langue comme FinBERT serait l'étape suivante.
-- **Biais du survivant.** La liste des 90 entreprises vient du S&P 100 de 2015, reconstitué
-  à la main, sans celles qui ont disparu depuis. Les cours fournis avec les tweets
-  incluent, eux, des entreprises disparues.
+- **Biais du survivant.** La liste des 91 entreprises vient du S&P 100 de 2015, reconstitué
+  à la main, sans celles qui ont disparu depuis. Les actions suivies avec les tweets
+  existaient toutes encore en 2017, ce qui laisse un biais plus faible.
 - **Des trous.** GDELT n'a pas de fichier pour 24 jours sur 5 010, surtout en juin 2025.
 
 ## Reproduire
