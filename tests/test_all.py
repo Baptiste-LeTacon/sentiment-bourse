@@ -58,6 +58,16 @@ def test_daily_tone_filters_weights_and_counts_a_company_once():
     assert gdelt.daily_tone(lines) == {"_MARKET": (4, -1.0), "AAPL": (4, -1.0), "BA": (3, -2.0)}
 
 
+def test_combine_keeps_every_line(tmp_path):
+    for day in range(1, 29):
+        (tmp_path / f"2020-02-{day:02}.csv").write_text("AAPL,3,1.5\n_MARKET,9,-0.5")
+    (tmp_path / "2020-02-29.csv").write_text("")  # day without a GDELT file
+    gdelt.combine(tmp_path, tmp_path / "all.csv.gz")
+    table = pd.read_csv(tmp_path / "all.csv.gz")
+    assert len(table) == 56
+    assert table.iloc[-1].tolist() == ["2020-02-28", "_MARKET", 9, -0.5]
+
+
 # --- Dates: nothing may be used before it is known
 
 

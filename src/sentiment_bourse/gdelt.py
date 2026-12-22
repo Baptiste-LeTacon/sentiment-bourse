@@ -101,8 +101,12 @@ def download(start: date, end: date, cache: Path, workers: int = 4) -> None:
 def combine(cache: Path, output: Path) -> None:
     """Merge the daily files into one compressed table."""
     # mtime=0 keeps the file identical from one build to the next
-    with open(output, "wb") as raw, gzip.GzipFile("", "wb", fileobj=raw, mtime=0) as packed:
-        writer = csv.writer(io.TextIOWrapper(packed, newline=""), lineterminator="\n")
+    with (
+        open(output, "wb") as raw,
+        gzip.GzipFile("", "wb", fileobj=raw, mtime=0) as packed,
+        io.TextIOWrapper(packed, newline="") as text,
+    ):
+        writer = csv.writer(text, lineterminator="\n")
         writer.writerow(["day", "key", "articles", "tone"])
         for path in sorted(cache.glob("*.csv")):
             for line in path.read_text().splitlines():

@@ -123,9 +123,6 @@ def news(results: dict, series: dict) -> None:
         "days": int((table["key"] == MARKET).sum()),
         "calendar_days": (table["day"].max() - table["day"].min()).days + 1,
     }
-    pd.DataFrame({"tone": tone[MARKET], "spy": closes["SPY"]}).to_csv(
-        RESULTS / "market_tone.csv", float_format="%.5f"
-    )
 
 
 def social(results: dict, series: dict) -> None:
