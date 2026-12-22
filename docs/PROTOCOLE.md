@@ -65,4 +65,7 @@ signe et rester significatif à 5 % sur 2020-2026, période regardée séparéme
 
 ## Écarts au protocole
 
-Aucun à ce stade.
+1. **Tweets : 10 entreprises par jour au lieu de 20.** Le jour médian de StockNet ne
+   compte qu'environ 15 actions avec au moins 3 tweets, si bien que le seuil de 20
+   écartait la plupart des séances. Décidé en comptant les tweets, avant tout
+   croisement avec les rendements.

@@ -44,7 +44,7 @@ ALIASES: dict[str, list[str]] = {
     "BAC": ["bank of america", "bank of america merrill lynch"],
     "BAX": ["baxter international"],
     "BIIB": ["biogen", "biogen idec"],
-    "BK": ["bank of new york mellon", "bny mellon"],
+    "BNY": ["bank of new york mellon", "bny mellon"],
     "BMY": ["bristol myers squibb", "bristol myers"],
     "BRK-B": ["berkshire hathaway"],
     "C": ["citigroup", "citibank", "citi"],

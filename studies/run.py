@@ -26,6 +26,7 @@ START, END = "2013-04-01", "2026-12-22"
 HOLDOUT = "2020-01-01"
 OFFSETS = range(-5, 6)
 COSTS = (0, 2, 5)
+TWEET_NAMES = 10  # fewer stocks are discussed each day on Twitter; see the protocol
 
 
 def stocknet() -> Path:
@@ -33,13 +34,18 @@ def stocknet() -> Path:
     folder = CACHE / "stocknet"
     if not folder.exists():
         with urllib.request.urlopen(tweets.URL, timeout=300) as response:
-            archive = tarfile.open(fileobj=io.BytesIO(response.read()))
-        archive.extractall(folder, filter="data")
+            content = io.BytesIO(response.read())
+        with tarfile.open(fileobj=content) as archive:
+            archive.extractall(folder, filter="data")
     return next(folder.iterdir())
 
 
-def cross_section_ic(signal: pd.DataFrame, outcome: pd.DataFrame) -> stats.Estimate:
+def news_ic(signal: pd.DataFrame, outcome: pd.DataFrame) -> stats.Estimate:
     return stats.mean(stats.rank_ic(signal, outcome))
+
+
+def tweets_ic(signal: pd.DataFrame, outcome: pd.DataFrame) -> stats.Estimate:
+    return stats.mean(stats.rank_ic(signal, outcome, TWEET_NAMES))
 
 
 def profile(measure, signal, returns: dict) -> dict:
@@ -54,8 +60,12 @@ def profile(measure, signal, returns: dict) -> dict:
     return result
 
 
-def strategy(signal: pd.DataFrame, outcome: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
-    daily = pd.DataFrame({c: stats.long_short(signal, outcome, c) for c in COSTS}).dropna()
+def strategy(
+    signal: pd.DataFrame, outcome: pd.DataFrame, min_names: int
+) -> tuple[dict, pd.DataFrame]:
+    daily = pd.DataFrame(
+        {c: stats.long_short(signal, outcome, c, min_names=min_names) for c in COSTS}
+    ).dropna()
     summary = {
         str(c): {
             "mean_bps": daily[c].mean() * 1e4,
@@ -103,9 +113,9 @@ def news(results: dict, series: dict) -> None:
 
     stocks = {name: r[TICKERS] for name, r in returns.items()}
     firms = signal.reindex(columns=TICKERS)
-    results["news"] = study(cross_section_ic, firms, stocks)
-    results["news"] |= halves(cross_section_ic, firms, stocks["day"])
-    results["news"]["strategy"], series["news"] = strategy(firms, stocks["day"])
+    results["news"] = study(news_ic, firms, stocks)
+    results["news"] |= halves(news_ic, firms, stocks["day"])
+    results["news"]["strategy"], series["news"] = strategy(firms, stocks["day"], stats.MIN_NAMES)
     results["news"]["names_per_day"] = float(firms.notna().sum(axis=1).median())
 
     results["data"] = {
@@ -134,8 +144,8 @@ def social(results: dict, series: dict) -> None:
     signal = signals.abnormal(tone, count).loc["2014":"2016-04-01"]
     names = signal.columns.intersection(opens.columns)
     signal, returns = signal[names], {k: r[names] for k, r in returns.items()}
-    results["tweets"] = study(cross_section_ic, signal, returns)
-    results["tweets"]["strategy"], series["tweets"] = strategy(signal, returns["day"])
+    results["tweets"] = study(tweets_ic, signal, returns)
+    results["tweets"]["strategy"], series["tweets"] = strategy(signal, returns["day"], TWEET_NAMES)
     results["tweets"]["names_per_day"] = float(signal.notna().sum(axis=1).median())
     results["data"] |= {"tweets_read": kept, "tweets": len(data)}
 
@@ -149,7 +159,7 @@ def social(results: dict, series: dict) -> None:
 
     def fitted_ic(part: pd.DataFrame) -> dict:
         predicted = pd.Series(model.predict(part["text"]), part.index).unstack()
-        return cross_section_ic(predicted, returns["day"]).as_dict()
+        return tweets_ic(predicted, returns["day"]).as_dict()
 
     results["learned"] = {
         "train": fitted_ic(train),

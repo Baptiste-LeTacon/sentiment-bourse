@@ -64,7 +64,7 @@ def _long_run(score: np.ndarray, lags: int) -> float:
     return float(total)
 
 
-def rank_ic(signal: pd.DataFrame, outcome: pd.DataFrame) -> pd.Series:
+def rank_ic(signal: pd.DataFrame, outcome: pd.DataFrame, min_names: int = MIN_NAMES) -> pd.Series:
     """Spearman correlation between signal and outcome across stocks, day by day."""
     signal, outcome = signal.align(outcome, join="inner")
     valid = signal.notna() & outcome.notna()
@@ -73,7 +73,7 @@ def rank_ic(signal: pd.DataFrame, outcome: pd.DataFrame) -> pd.Series:
     a = a.sub(a.mean(axis=1), axis=0)
     b = b.sub(b.mean(axis=1), axis=0)
     scale = np.sqrt((a**2).sum(axis=1) * (b**2).sum(axis=1)).replace(0, np.nan)
-    return ((a * b).sum(axis=1) / scale).where(valid.sum(axis=1) >= MIN_NAMES)
+    return ((a * b).sum(axis=1) / scale).where(valid.sum(axis=1) >= min_names)
 
 
 def holm(p_values: dict[str, float]) -> dict[str, float]:
@@ -104,7 +104,11 @@ def placebo(measure, signal, draws: int = 1000, gap: int = 20, seed: int = 0) ->
 
 
 def long_short(
-    signal: pd.DataFrame, outcome: pd.DataFrame, cost_bps: float, share: float = 0.2
+    signal: pd.DataFrame,
+    outcome: pd.DataFrame,
+    cost_bps: float,
+    share: float = 0.2,
+    min_names: int = MIN_NAMES,
 ) -> pd.Series:
     """Daily return of buying the most positive fifth and selling the most negative.
 
@@ -114,7 +118,7 @@ def long_short(
     # Trading picks stocks on the signal alone; a missing return is not known in advance
     names = signal.notna().sum(axis=1)
     rank = signal.rank(axis=1, method="first")
-    size = np.floor(names * share).where(names >= MIN_NAMES)
+    size = np.floor(names * share).where(names >= min_names)
     long = rank.gt(names - size, axis=0)
     short = rank.le(size, axis=0)
     spread = outcome.where(long).mean(axis=1) - outcome.where(short).mean(axis=1)
