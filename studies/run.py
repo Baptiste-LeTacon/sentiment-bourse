@@ -1,4 +1,4 @@
-"""Run the whole study described in docs/PROTOCOLE.md and save the numbers.
+"""Run the whole study described in docs/PROTOCOL.md and save the numbers.
 
 python studies/run.py            uses data/gdelt_daily.csv.gz, already in the repository
 python -m sentiment_bourse.gdelt rebuilds that file from the GDELT archive (180 GB read)

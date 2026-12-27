@@ -18,11 +18,11 @@ SURFACE, INK, MUTED, GRID = "#ffffff", "#191919", "#666666", "#e7e7e7"
 BLUE, ORANGE, GREY = "#257de0", "#f47230", "#a3a3a3"
 
 ORDER = ["-5", "-4", "-3", "-2", "-1", "night", "day", "1", "2", "3", "4", "5"]
-LABELS = ["−5", "−4", "−3", "−2", "−1", "nuit", "jour", "+1", "+2", "+3", "+4", "+5"]
+LABELS = ["−5", "−4", "−3", "−2", "−1", "night", "day", "+1", "+2", "+3", "+4", "+5"]
 PANELS = [
-    ("market", "Ton du marché et SPY", "points de base par écart-type de ton", 1),
-    ("news", "Actualités, entre entreprises", "corrélation de rang (%)", 100),
-    ("tweets", "Tweets, entre entreprises", "corrélation de rang (%)", 100),
+    ("market", "Market tone and SPY", "basis points per SD of tone", 1),
+    ("news", "News, across companies", "rank correlation (%)", 100),
+    ("tweets", "Tweets, across companies", "rank correlation (%)", 100),
 ]
 
 plt.rcParams.update(
@@ -58,17 +58,17 @@ def timing(results: dict) -> None:
         ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
         ax.set_ylabel(unit, fontsize=9)
     axes[-1].set_xticks(range(len(ORDER)), LABELS)
-    axes[-1].set_xlabel("Séance, par rapport au moment où le ton est connu")
+    axes[-1].set_xlabel("Session, relative to when the tone is known")
     handles = [
         plt.Line2D([], [], color=c, marker="o", lw=2, ms=8, label=text)
         for c, text in [
-            (ORANGE, "séances déjà passées"),
-            (BLUE, "de l'ouverture à la clôture suivante : le test"),
-            (GREY, "autres moments, hors test"),
+            (ORANGE, "sessions already past"),
+            (BLUE, "next open to close: the test"),
+            (GREY, "other times, not tested"),
         ]
     ]
     fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, fontsize=9)
-    fig.savefig(IMAGES / "moment.png", dpi=160)
+    fig.savefig(IMAGES / "timing.png", dpi=160)
     plt.close(fig)
 
 
