@@ -222,7 +222,9 @@ def test_parse_chart_adjusts_both_prices_and_dates_in_new_york():
                     "timestamp": [stamp],
                     "meta": {"exchangeTimezoneName": "America/New_York"},
                     "indicators": {
-                        "quote": [{"open": [100.0], "close": [110.0]}],
+                        "quote": [
+                            {"open": [100.0], "high": [112.0], "low": [99.0], "close": [110.0]}
+                        ],
                         "adjclose": [{"adjclose": [55.0]}],
                     },
                 }
