@@ -15,7 +15,7 @@ nothing. Only what remains after the VIX and past volatility counts.
 
 ## What is already known
 
-[Halousková and Lyócsa (2025)](https://arxiv.org/abs/2503.19767) report that attention and
+[Halouskova and Lyócsa (2025)](https://arxiv.org/abs/2503.19767) report that attention and
 sentiment around US economic announcements improve volatility forecasts for 404 US stocks. A
 positive result here would not be a discovery. What we add is the comparison with the VIX.
 
