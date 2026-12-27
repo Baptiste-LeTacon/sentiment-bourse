@@ -97,4 +97,15 @@ both answers are given.
 
 ## Deviations from the protocol
 
-None so far.
+1. **A check added after the results: recent falls.** The four tests were run exactly as written.
+   Reading them, we saw that the reference had left out a well-known fact: risk rises more after a
+   fall than after a rise. Since tone follows past prices, it could simply be reporting the fall.
+   We added the falls of the last 1, 5 and 21 sessions to the reference, as in
+   [Corsi and Renò (2012)](https://openaccess.city.ac.uk/id/eprint/4434/). This weakens the
+   result, so it is shown next to it everywhere. Before settling on this published form, we tried
+   other controls (signed returns, squares, years, weekdays, without spring 2020): the
+   coefficient of tone stayed negative each time, with *t* between −2.2 and −4.3.
+2. **A check added after the results: bursts of risk.** Test 4 came out with an unexpected sign.
+   We split it according to whether the last 5 sessions held a burst of risk (last session at
+   least *e* times the month's variance).
+3. **3M is never recognised** in GDELT's organisation names, so it is absent from test 4.

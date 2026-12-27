@@ -8,6 +8,9 @@ them.** Tone clearly follows the price moves of previous days. Once that tone is
 nothing measurable about the next session, neither for the market nor for choosing between
 large US companies.
 
+A second study asks about risk instead of direction: **bad news does announce a slightly more
+turbulent session, but too little to forecast better.** [Go to that study](#does-the-news-announce-risk).
+
 ![Link between tone and returns, session by session](docs/img/timing.png)
 
 *Each point measures the link between tone and the return of one session, with its 95%
@@ -31,6 +34,38 @@ that had already risen by 23 bp two sessions earlier (*t* = 12).
 would have detected an effect of about 3.5 bp per day on SPY, or a correlation of 0.8% across
 companies for the news. For tweets the limit is much higher, close to 5%: that test can only
 rule out a strong effect.
+
+## Does the news announce risk?
+
+The size of the next move is easier to forecast than its direction, and two good forecasts already
+exist: past volatility and the VIX, the price of insurance on the S&P 500. The question is what
+the news adds to them. The [second protocol](docs/PROTOCOL_2.md) was also committed before the
+results.
+
+![Extra risk that goes with the news, depending on what is already known](docs/img/risk.png)
+
+*Extra variance in the next session, from open to close, for one standard deviation of each
+signal, with its 95% interval. Most of the link disappears once past volatility is known.*
+
+| Test | Result | *t* | *p* after Holm | 2020-2026 alone | Answer |
+|---|---|---|---|---|---|
+| Tone, market | +8% variance when tone is worse | 4.7 | < 0.001 | *t* = 3.4 | **yes** |
+| Attention, market | +4% variance when articles are more numerous | 2.6 | 0.018 | *t* = 1.3 | not shown |
+| Forecast with both | error 0.9% smaller | 2.0 | 0.042 | | **yes**, barely |
+| Attention, across companies | correlation of −0.8% | −3.0 | 0.008 | *t* = −3.6 | see below |
+
+**The check that changes the reading.** Risk rises more after a fall than after a rise, and our
+reference had left that out. Tone gets worse when prices fall, so it was partly repeating it. Once
+the falls of the last day, week and month are added, bad tone still goes with 5% more variance
+(*t* = 2.9), but the news no longer improves the forecast (*t* = 1.0). Those falls alone
+improve it by 2%. This check was added after the results, and we trust it more than the first
+answer.
+
+**The company test does not say what its *p*-value suggests.** The sign is the opposite of the one
+expected: companies in the news are *calmer* than forecast. This comes from days that follow a
+sudden burst of risk, such as earnings: the model expects turbulence to last, and it does not.
+Without such a burst in the last 5 sessions, the sign flips (+2.0%, *t* = 5.9). We draw no
+conclusion from it.
 
 ## Three traps the study makes visible
 
@@ -89,6 +124,8 @@ There is nothing to earn even without costs. With four trades a day, costs do th
 - **Survivorship bias.** The list of 91 companies comes from the 2015 S&P 100, rebuilt by hand,
   without those that have disappeared since. The stocks followed with tweets all still existed
   in 2017, which leaves a smaller bias.
+- **Risk is measured from daily prices.** The high and the low of the day give a good estimate, but
+  minute-by-minute prices would give a better one.
 - **Gaps.** GDELT has no file for 24 days out of 5,010, mostly in June 2025.
 
 ## Reproduce
@@ -97,6 +134,7 @@ There is nothing to earn even without costs. With four trades a day, costs do th
 pip install -e ".[dev]"
 pytest
 python studies/run.py       # about 1 min 30 s, downloads StockNet and the prices
+python studies/run_risk.py  # second study, about 1 min
 python studies/figures.py
 ```
 
@@ -110,6 +148,7 @@ memory, 25 minutes on 4 cores): `python -m sentiment_bourse.gdelt`.
 | `signals.py` | date the texts and build the signal |
 | `stats.py` | tests, placebo and strategy |
 | `learned.py` | model that learns the tone of words |
+| `risk.py` | risk of a session, attention, forecasts |
 
 ## Sources
 

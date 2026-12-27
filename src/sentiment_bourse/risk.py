@@ -35,6 +35,16 @@ def past_risk(bars: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(features).shift(1)
 
 
+def past_falls(bars: pd.DataFrame) -> pd.DataFrame:
+    """Falls of the last 1, 5 and 21 sessions, 0 if the price rose (Corsi and Reno, 2012).
+
+    Risk rises more after a fall than after a rise of the same size.
+    """
+    price = np.log(bars["adjusted"])
+    falls = {f"fall_{n}": price.diff(n).clip(upper=0) for n in (1, 5, 21)}
+    return pd.DataFrame(falls).shift(1)
+
+
 def after_break(sessions: pd.DatetimeIndex) -> pd.Series:
     """1 for a session that follows a weekend or a holiday."""
     gap = pd.Series(sessions, index=sessions).diff().dt.days

@@ -39,6 +39,12 @@ def test_past_risk_of_a_session_ignores_that_session():
     assert not np.allclose(before.iloc[201], after.iloc[201])
 
 
+def test_past_falls_keep_only_falls_and_stop_the_day_before():
+    index = pd.bdate_range("2024-01-01", periods=4)
+    table = pd.DataFrame({"adjusted": np.exp([0.0, -0.1, 0.1, 0.1])}, index=index)
+    assert risk.past_falls(table)["fall_1"].iloc[2:].tolist() == pytest.approx([-0.1, 0.0])
+
+
 def test_attention_removes_the_weekday_and_never_reads_the_future():
     days = pd.date_range("2020-01-01", periods=400)
     logs = pd.DataFrame({"m": np.where(days.day_of_week >= 5, 7.0, 8.0)}, index=days)

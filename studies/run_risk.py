@@ -6,6 +6,7 @@ python studies/run_risk.py    about 2 min the first time, to download the prices
 from __future__ import annotations
 
 import json
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ HOLDOUT, FORECASTS = "2020-01-01", "2016-01-01"
 LAGS = 10
 OFFSETS = range(-5, 6)
 SIGNALS = ["tone", "attention"]
+SPIKE = 1.0  # last session at least e times riskier than the month
 
 
 def news(sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -36,7 +38,7 @@ def news(sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, pd.DataFrame]:
     articles = table.pivot(index="day", columns="key", values="articles").reindex(days)
     served = signals.news_session(pd.Series(days), sessions)
     logs = np.log(articles[[MARKET]])
-    followed = articles[TICKERS].fillna(0).where(articles[MARKET].notna(), axis=0)
+    followed = articles.reindex(columns=TICKERS).fillna(0).where(articles[MARKET].notna(), axis=0)
     market = pd.DataFrame(
         {
             "tone": signals.abnormal(tone, count)[MARKET],
@@ -77,6 +79,9 @@ def market_study() -> tuple[dict, pd.DataFrame]:
     nothing = past[[]]
     opening = reference.assign(jump=np.log(risk.night_jump(bars) ** 2 + risk.FLOOR))
 
+    # Added after the first results: see the end of the protocol
+    falls = reference.join(risk.past_falls(bars))
+
     out: dict = {"n_sessions": len(signal.dropna())}
     for name in SIGNALS:
         s = signal[name]
@@ -88,6 +93,7 @@ def market_study() -> tuple[dict, pd.DataFrame]:
             "without_vix": coefficient(slice(None), past).as_dict(),
             "without_controls": coefficient(slice(None), nothing).as_dict(),
             "after_opening": coefficient(slice(None), opening).as_dict(),
+            "after_falls": both_periods(partial(coefficient, controls=falls)),
             "horizons": {
                 str(h): coefficient(
                     slice(None),
@@ -111,6 +117,8 @@ def market_study() -> tuple[dict, pd.DataFrame]:
         "both": reference.join(signal),
         "past_only": past,
         "past_and_news": past.join(signal),
+        "falls": falls,
+        "falls_and_news": falls.join(signal),
     }
     forecasts = pd.DataFrame(
         {m: risk.expanding_forecast(y[ready], x[ready], FORECASTS) for m, x in models.items()}
@@ -121,6 +129,8 @@ def market_study() -> tuple[dict, pd.DataFrame]:
         "loss": loss.mean().to_dict(),
         "gain": {m: stats.mean(gain[m], LAGS).as_dict() for m in ("both", "tone", "attention")},
         "gain_without_vix": stats.mean(loss["past_only"] - loss["past_and_news"], LAGS).as_dict(),
+        "gain_of_falls": stats.mean(gain["falls"], LAGS).as_dict(),
+        "gain_after_falls": stats.mean(loss["falls"] - loss["falls_and_news"], LAGS).as_dict(),
         "gain_by_year": gain["both"].groupby(gain.index.year).mean().to_dict(),
         "from": str(loss.index[0].date()),
         "to": str(loss.index[-1].date()),
@@ -140,9 +150,13 @@ def company_study() -> dict:
     y = y.reindex(sessions)
     rest = risk.surprise(y, {k: v.reindex(sessions) for k, v in features.items()})
     ic = stats.rank_ic(watched, rest)
+    # Added after the first results: was there a sudden burst of risk in the last 5 sessions?
+    burst = (features["d"] - features["m"]).reindex(sessions).rolling(5).max() >= SPIKE
     raw = stats.rank_ic(watched, y)
     return both_periods(lambda period: stats.mean(ic[period], LAGS)) | {
         "without_controls": stats.mean(raw, LAGS).as_dict(),
+        "after_burst": stats.mean(stats.rank_ic(watched.where(burst), rest), LAGS).as_dict(),
+        "no_burst": stats.mean(stats.rank_ic(watched.where(~burst), rest), LAGS).as_dict(),
         "profile": {
             str(k): stats.mean(stats.rank_ic(watched, rest.shift(-k)), LAGS).as_dict()
             for k in OFFSETS
